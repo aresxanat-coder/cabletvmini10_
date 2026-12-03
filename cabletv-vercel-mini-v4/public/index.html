@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartCable Mini v4</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E📺%3C/text%3E%3C/svg%3E"><meta name="color-scheme" content="light">
+<style>
+:root{--ink:#1b1840;--mut:#6a678f;--line:#e8e4fb;--p1:#6366f1;--p2:#a855f7;--p3:#ec4899;--teal:#14b8a6;--amber:#f59e0b;--ok:#0e9f6e;--okb:#d9f9ee;--bad:#e5484d;--badb:#ffe3e5;--warn:#c2680a;--warnb:#fff0d6;--card:rgba(255,255,255,.9);--g:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899);--sh:0 18px 40px -22px rgba(99,60,200,.55);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font:15px/1.5 "Nunito","Poppins","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f2eeff;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradient(60% 50% at 10% 0%,#c9d8ff 0,transparent 70%),radial-gradient(55% 45% at 100% 10%,#f7c8ff 0,transparent 70%),radial-gradient(60% 50% at 80% 100%,#bff3e4 0,transparent 70%),radial-gradient(50% 40% at 0% 100%,#ffe0c2 0,transparent 70%)}
+.bl{position:fixed;border-radius:50%;filter:blur(60px);opacity:.5;z-index:0;pointer-events:none;animation:fl 16s ease-in-out infinite alternate}
+.b1{width:320px;height:320px;background:#9db4ff;top:-90px;left:-70px}.b2{width:360px;height:360px;background:#e7a6ff;bottom:-110px;right:-80px;animation-delay:-7s}.b3{width:240px;height:240px;background:#7be8cf;top:42%;left:58%;animation-delay:-3s}
+@keyframes fl{to{transform:translate(50px,36px) scale(1.15)}}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:14px 16px 50px}
+button{font:inherit;cursor:pointer;color:inherit}
+h2{margin:0 0 10px;font-size:22px}h3{margin:0 0 8px;font-size:16px}.mut{color:var(--mut)}.sm{font-size:13px}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -16px 16px;padding:10px 16px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.8)}
+.brand{font-weight:900;font-size:22px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}.brand .t{display:inline-block}.brand .lg{width:32px;height:32px;border-radius:10px;background:var(--g);display:grid;place-items:center;color:#fff;font-size:17px;box-shadow:0 8px 16px -6px #a855f7;animation:bob 3.4s ease-in-out infinite}
+.brand b{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tr{display:flex;align-items:center;gap:8px}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+/* buttons */
+.btn{position:relative;overflow:hidden;border:0;background:var(--g);background-size:160% 160%;color:#fff;font-weight:800;padding:11px 20px;border-radius:14px;box-shadow:0 12px 22px -12px #a855f7;transition:transform .15s,box-shadow .2s,background-position .4s}
+.btn:hover{transform:translateY(-2px);background-position:100% 0;box-shadow:0 16px 26px -12px #a855f7}.btn:active{transform:translateY(1px) scale(.98)}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sh 3.2s ease-in-out infinite}
+@keyframes sh{0%,55%{left:-70%}100%{left:130%}}
+.btn.alt{background:#fff;color:var(--p1);border:1.5px solid var(--line);box-shadow:none}.btn.alt::after{display:none}.btn.alt:hover{border-color:#c4b5fd}
+.btn.sm{padding:6px 13px;border-radius:11px;font-size:13px}.btn.ok{background:linear-gradient(135deg,#10b981,#0ea5a4)}.btn.no{background:linear-gradient(135deg,#f87171,#e5484d)}
+.btn.pulse{animation:pl 2s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(168,85,247,.55)}70%{box-shadow:0 0 0 14px rgba(168,85,247,0)}100%{box-shadow:0 0 0 0 rgba(168,85,247,0)}}
+.ghost{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;font-weight:700;transition:.2s}.ghost:hover{border-color:#c4b5fd;transform:translateY(-1px)}
+.lnk{background:none;border:0;color:var(--p1);font-weight:800;padding:4px}
+.bell{position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;display:grid;place-items:center}
+.bell i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font:800 11px/18px system-ui;text-align:center;font-style:normal;animation:pl 2s infinite;display:none}.bell i.on{display:block}
+/* cards */
+.card{background:var(--card);backdrop-filter:blur(8px);border:1px solid #fff;border-radius:22px;padding:18px;box-shadow:var(--sh);transition:transform .25s,box-shadow .25s;position:relative}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -22px rgba(99,60,200,.6)}
+.card.flat:hover{transform:none}
+.g{display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.g>.wide{grid-column:1/-1}.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.mt{margin-top:14px}
+.a-rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.enter>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}.enter>*:nth-child(2){animation-delay:.07s}.enter>*:nth-child(3){animation-delay:.14s}.enter>*:nth-child(4){animation-delay:.21s}.enter>*:nth-child(5){animation-delay:.28s}.enter>*:nth-child(n+6){animation-delay:.35s}
+.enter .g>*,.enter .g3>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}.enter .g>*:nth-child(2),.enter .g3>*:nth-child(2){animation-delay:.1s}.enter .g>*:nth-child(3),.enter .g3>*:nth-child(3){animation-delay:.2s}.enter .g>*:nth-child(4),.enter .g3>*:nth-child(4){animation-delay:.3s}.enter .g>*:nth-child(n+5),.enter .g3>*:nth-child(n+5){animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+/* landing */
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:36px 30px;color:#fff;background:linear-gradient(120deg,#4f46e5,#9333ea,#ec4899,#f59e0b);background-size:300% 300%;animation:gs 12s ease infinite;box-shadow:0 30px 60px -28px rgba(120,50,200,.7);display:grid;grid-template-columns:1.2fr .8fr;gap:10px;align-items:center}
+@keyframes gs{50%{background-position:100% 50%}}
+.hero h1{margin:0 0 10px;font-size:clamp(28px,5.4vw,46px);line-height:1.1}.hero p{margin:0 0 20px;max-width:470px;opacity:.95;font-size:16px}
+.hero .cta{display:inline-flex;gap:8px;align-items:center;background:#fff;color:#6d28d9;font-weight:900;padding:13px 26px;border-radius:99px;box-shadow:0 14px 26px -12px rgba(0,0,0,.5);animation:pl2 2.2s infinite;border:0}
+@keyframes pl2{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 18px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.hero svg{width:100%;max-width:300px;margin:auto;animation:fy 5s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}@keyframes fy{50%{transform:translateY(-10px)}}
+.wf{animation:wv 2s ease-in-out infinite}.wf2{animation-delay:.3s}.wf3{animation-delay:.6s}@keyframes wv{0%,100%{opacity:.25}50%{opacity:1}}
+.hero .dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.18);animation:fl 9s ease-in-out infinite alternate}
+.tip{display:inline-block;margin:14px 0 0;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.sv{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:20px}
+.svc{cursor:pointer;text-align:left;border:2px solid #fff;overflow:hidden}.svc:hover{border-color:#c4b5fd}
+.svc .ic{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:27px;color:#fff;margin-bottom:10px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 20px -10px var(--a);transition:transform .3s}
+.svc:hover .ic{transform:rotate(-8deg) scale(1.12)}.svc b{display:block;font-size:18px}.svc span{color:var(--mut);font-size:13.5px}
+.svc::after{content:"Tap to sign in →";position:absolute;right:14px;bottom:12px;font-size:12px;font-weight:800;color:var(--p1);opacity:0;transform:translateX(-6px);transition:.25s}.svc:hover::after{opacity:1;transform:none}
+.sec{margin-top:30px}.sec>h2{display:flex;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.cc{border-radius:99px;padding:6px 13px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 14px -8px var(--a);transition:.2s}.cc:hover{transform:translateY(-3px) scale(1.05)}
+.plan{cursor:pointer;text-align:left;border:2px solid #fff}.plan:hover{border-color:#c4b5fd}.plan.pop{border-color:var(--p2)}.plan.pop::before{content:"Popular";position:absolute;top:-11px;right:16px;background:var(--g);color:#fff;font-size:11px;font-weight:900;padding:3px 11px;border-radius:99px}
+.price{font-size:30px;font-weight:900;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}.price small{font-size:13px;color:var(--mut);-webkit-text-fill-color:var(--mut);font-weight:600}
+.plan ul{margin:8px 0 0;padding:0;list-style:none}.plan li{padding:2px 0;font-size:14px}.plan li::before{content:"✓ ";color:var(--ok);font-weight:900}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.stp{display:flex;gap:12px;align-items:flex-start;padding:9px 0;position:relative}.stp i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-style:normal;background:linear-gradient(135deg,var(--c),#7c3aed);box-shadow:0 8px 14px -6px var(--c)}
+.stp b{display:block}.stp mark{background:none;font-weight:900;color:var(--c)}
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:6px}
+.role{text-align:left;border:2px solid #fff;padding:24px 20px}.role:hover{border-color:#c4b5fd;transform:translateY(-6px) rotate(-.4deg)}
+.role .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:32px;color:#fff;margin-bottom:12px;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 14px 22px -10px var(--a)}
+.role b{display:block;font-size:20px}.role span{color:var(--mut);font-size:13.5px}.role .go{display:inline-block;margin-top:12px;font-weight:900;color:var(--p1)}
+/* forms */
+form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:800;font-size:13px}
+input,select{font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);width:100%;transition:.2s}input:focus,select:focus{outline:0;border-color:var(--p2);box-shadow:0 0 0 4px rgba(168,85,247,.16)}
+.err{color:#c0392b;font-weight:700;min-height:20px}.okm{color:var(--ok);font-weight:800}
+.chk{display:flex!important;gap:8px;align-items:center;font-weight:600}.chk input{width:auto}
+.authwrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start;margin:14px auto}.auth{flex:1 1 380px;max-width:440px;margin:0}.auth:hover{transform:none}.demo{flex:1 1 340px;max-width:460px;margin:0}.dm{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}.dm:last-child{border:0}.cr{margin-top:3px;font-size:13px}.cr[hidden]{display:none}code{background:#f1edff;color:var(--p1);padding:1px 7px;border-radius:7px;font-weight:800;font-size:12.5px}.alg{width:58px;height:58px;border-radius:18px;background:var(--g);display:grid;place-items:center;font-size:28px;margin:0 auto 10px;box-shadow:0 14px 24px -12px #a855f7}.auth h2{text-align:center;font-size:26px}
+.rt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#efeaff;padding:5px;border-radius:16px;margin-bottom:14px}.rt button{border:0;background:none;border-radius:12px;padding:9px 4px;font-weight:800;font-size:14px;display:grid;justify-items:center;gap:2px;transition:.2s;color:var(--mut)}.rt button span{font-size:20px}.rt button:hover{color:var(--p1)}.rt button.on{background:#fff;color:var(--p1);box-shadow:0 8px 16px -10px rgba(99,60,200,.7)}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+/* chips / pills */
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-weight:800;font-size:12px;background:var(--warnb);color:var(--warn)}.pill.ok{background:var(--okb);color:var(--ok)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.in{background:#e9e7ff;color:var(--p1)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}.row:last-child{border:0}.row>b{text-align:right}.row>.pill{align-self:flex-start;height:fit-content;white-space:nowrap}
+.row.tot{font-size:17px;font-weight:900;border-top:2px solid var(--line);border-bottom:0;margin-top:4px}
+/* dashboard banner + tabs */
+.banner{position:relative;overflow:hidden;border-radius:26px;padding:24px 100px 24px 24px;min-height:112px;color:#fff;background:linear-gradient(120deg,var(--a),var(--b),var(--c));background-size:260% 260%;animation:gs 10s ease infinite;box-shadow:0 24px 46px -26px var(--a);margin-bottom:14px}
+.banner h1{margin:0;font-size:clamp(22px,4vw,30px)}.banner p{margin:4px 0 0;opacity:.92}.banner .em{position:absolute;right:20px;top:50%;margin-top:-34px;font-size:56px;line-height:1;opacity:.9;animation:fy 4s ease-in-out infinite}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;scrollbar-width:none}.tabs button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 17px;font-weight:800;color:var(--mut);transition:.2s}
+.tabs button:hover{transform:translateY(-2px)}.tabs button.on{background:var(--g);color:#fff;border-color:transparent;box-shadow:0 10px 18px -10px #a855f7}
+.tabs .nb{display:inline-block;margin-left:6px;background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
+.kpi{display:flex;gap:13px;align-items:center;padding:14px 16px;cursor:default}.kpi.tap{cursor:pointer}
+.kpi .ic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 16px -8px var(--a)}
+.kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{color:var(--mut);font-size:12.5px;font-weight:800}
+/* bill */
+.bill{background:linear-gradient(135deg,#fff,#f6f0ff)}
+.big{font-size:44px;font-weight:900;line-height:1;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.paid-ok .big{background:linear-gradient(135deg,#10b981,#0ea5a4);-webkit-background-clip:text;background-clip:text}
+/* tables */
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:2px solid var(--line)}td{padding:9px 8px;border-bottom:1px solid var(--line)}tr.clk{cursor:pointer;transition:background .15s}tr.clk:hover{background:#f3eeff}
+.dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* charts */
+.pie{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.pie>div:first-child{flex:0 0 150px}.pie>.lgd{flex:1 1 170px;min-width:0}
+.dn{width:100%;max-width:170px;overflow:visible}.dn .sl{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .2s,opacity .2s}.dn .sl:hover{transform:scale(1.06)}.dn circle{animation:dr 1.1s cubic-bezier(.3,.8,.2,1) both}
+@keyframes dr{from{stroke-dasharray:0 400}}
+.lgd>div{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:9px;cursor:pointer;font-size:13.5px;transition:.15s}.lgd>div:hover{background:#f3eeff;transform:translateX(3px)}.lgd i{width:11px;height:11px;border-radius:4px;flex:none}
+.ctr{font:800 11px system-ui;fill:var(--ink);pointer-events:none}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:18px}.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut);font-weight:800}
+.bars span{display:block;width:100%;max-width:46px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--p3),var(--p1));animation:gr .9s cubic-bezier(.3,.8,.2,1) both;transition:filter .2s}.bars>div:hover span{filter:brightness(1.15)}.bars em{font-style:normal;color:var(--ink);margin-bottom:3px}
+@keyframes gr{from{height:0}}
+.seg{display:flex;gap:4px;background:#efeaff;padding:4px;border-radius:12px;margin-bottom:10px;flex-wrap:wrap}.seg button{flex:1;border:0;background:none;border-radius:9px;padding:6px 10px;font-weight:800;font-size:13px;color:var(--mut)}.seg button.on{background:#fff;color:var(--p1);box-shadow:0 4px 10px -4px rgba(99,60,200,.5)}
+.rk{margin-top:10px}.rk .r{margin:6px 0;cursor:pointer}.rk .bar{height:7px;border-radius:9px;background:var(--line);margin-top:3px;overflow:hidden}.rk .bar span{display:block;height:100%;border-radius:9px;animation:gw .9s ease both;transform-origin:left}@keyframes gw{from{transform:scaleX(0)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.facts div{background:#f6f2ff;border-radius:12px;padding:8px 11px;font-size:12.5px;color:var(--mut)}.facts b{display:block;color:var(--ink);font-size:14px}
+/* popups */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(27,24,64,.5);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}.ov.on{display:flex;animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+.box{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0));box-shadow:0 40px 80px -30px rgba(0,0,0,.6);animation:pop .35s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.bh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}.bh h2{margin:0;font-size:20px}
+.x{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#f1edff;font-size:16px;font-weight:900}
+.qr{display:grid;justify-items:center;gap:6px;text-align:center;margin:8px 0}.qr img{width:210px;height:210px;border-radius:18px;border:6px solid #fff;box-shadow:0 14px 30px -12px rgba(99,60,200,.6)}.qr b{font-size:28px}
+.shotc{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:15px;background:linear-gradient(135deg,#efeaff,#ffe9f5);font-weight:900;color:var(--p1);cursor:pointer;margin-top:8px;transition:.2s}.shotc:hover{transform:translateY(-2px)}
+.shot-th{display:none;max-width:100%;max-height:200px;border-radius:12px;margin:8px 0}
+.pmc{display:flex;justify-content:space-between;gap:10px;padding:9px 6px;border-bottom:1px dashed var(--line);cursor:pointer;border-radius:10px}.pmc:hover{background:#f6f2ff}
+.nrow{padding:9px 0;border-bottom:1px dashed var(--line)}.nrow:last-child{border:0}.nrow.new{background:linear-gradient(90deg,#f3eaff,transparent);border-radius:10px;padding-left:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0));transform:translate(-50%,30px);background:#1b1840;color:#fff;padding:11px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s;max-width:92%;z-index:90;font-weight:700}.toast.show{opacity:1;transform:translate(-50%,0)}
+.pv{display:inline-block;background:var(--warnb);color:var(--warn);padding:5px 12px;border-radius:12px;font-weight:800;font-size:12.5px;margin-bottom:10px}
+.cf{position:fixed;top:-12px;width:10px;height:16px;z-index:95;pointer-events:none;border-radius:3px;animation:cfall 2.6s ease-in forwards}@keyframes cfall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+.note{background:var(--warnb);color:var(--warn);padding:8px 12px;border-radius:12px;font-size:13px;margin-top:10px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding:26px 20px}.hero svg{max-width:220px}.banner .em{font-size:44px;right:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<div class="bl b1"></div><div class="bl b2"></div><div class="bl b3"></div>
+<main id="app"></main>
+<div class="ov" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s),app=$('#app');
+const E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN'),num=n=>n.toLocaleString('en-IN');
+const sum=(L,f)=>L.reduce((a,x)=>a+f(x),0);
+function api(p,b){return fetch('/api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(r=>r.text().then(t=>{try{return{s:r.status,j:JSON.parse(t)}}catch(e){return{s:0,j:{}}}})).catch(()=>({s:0,j:{}}))}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800)}
+function confetti(){const c=['#6366f1','#a855f7','#ec4899','#f59e0b','#14b8a6','#10b981'];for(let i=0;i<46;i++){const s=document.createElement('span');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=c[i%6];s.style.animationDelay=Math.random()*.7+'s';s.style.animationDuration=2+Math.random()*1.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4500)}}
+function openBox(h){$('#box').innerHTML=h;$('#ov').classList.add('on');$('#box').scrollTop=0}
+function closeBox(){$('#ov').classList.remove('on');if(OnClose){const f=OnClose;OnClose=null;f()}}
+let OnClose=null;
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeBox()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBox()});
+const boxHead=(t,s)=>`<div class="bh"><div><h2>${t}</h2>${s?`<div class="mut sm">${s}</div>`:''}</div><button class="x" data-act="close" aria-label="Close">✕</button></div>`;
+function countUp(root){(root||document).querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,money=el.dataset.m==='1',t0=performance.now(),f=money?fmt:num;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;(function st(t){const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(st)})(t0)})}
+
+/* ============ sample data (same as the full project preview) ============ */
+const CUR_M='2026-12',TODAY='2026-12-02',DUE_DATE='10 Dec 2026';let MYCID='CUST-1042';
+const CUSTS=[
+{id:'CUST-1042',n:'Ravi Kumar',m:'98765 43212',e:'ravi.kumar@gmail.com',ad:'12, 3rd Street, Anna Nagar, Chennai 600040',ar:'Anna Nagar',sv:'Cable TV + Wi-Fi 100 Mbps',pl:'Standard ₹400',o:1300,lp:'₹500 · 4 Nov (partial)',st:'Active',sf:'Suresh K',t:'B',pd:false,cb:'CBL-2042',fee:600},
+{id:'CUST-1043',n:'Meena S',m:'97654 11245',e:'meena.s@gmail.com',ad:'45, Gandhi Road, K.K. Nagar, Chennai 600078',ar:'K.K. Nagar',sv:'Cable TV',pl:'Basic ₹200',o:0,lp:'₹200 · 2 Dec',st:'Active',sf:'Ramesh B',t:'C',pd:true,cb:'CBL-2043'},
+{id:'CUST-1044',n:'Arun P',m:'96543 78012',e:'arun.p@gmail.com',ad:'7, Lake View, Velachery, Chennai 600042',ar:'Velachery',sv:'Wi-Fi 50 Mbps',pl:'₹499 /month',o:1497,lp:'₹499 · 1 Sep',st:'Active (hold requested)',sf:'Mani R',t:'W',pd:false,cb:''},
+{id:'CUST-1045',n:'Divya R',m:'99887 65403',e:'divya.r@gmail.com',ad:'22, Beach Road, Adyar, Chennai 600020',ar:'Adyar',sv:'Cable TV + Wi-Fi',pl:'Premium ₹800',o:0,lp:'—',st:'Installation in progress',sf:'Priya D',t:'B',pd:null,cb:'CBL-2045'},
+{id:'CUST-1046',n:'Karthik M',m:'94455 22110',e:'karthik.m@gmail.com',ad:'9, Usman Road, T. Nagar, Chennai 600017',ar:'T. Nagar',sv:'Cable TV + Wi-Fi',pl:'Awaiting approval',o:0,lp:'—',st:'Pending approval',sf:'—',t:'B',pd:null,cb:''},
+{id:'CUST-1047',n:'Lakshmi V',m:'93344 55671',e:'lakshmi.v@gmail.com',ad:'31, Temple St, Anna Nagar, Chennai 600040',ar:'Anna Nagar',sv:'Cable TV',pl:'Standard ₹400',o:400,lp:'₹400 · 5 Nov',st:'Active',sf:'Vijay A',t:'C',pd:false,cb:'CBL-2047'},
+{id:'CUST-1048',n:'Anitha G',m:'90030 11223',e:'anitha.g@gmail.com',ad:'18, Main Rd, Velachery, Chennai 600042',ar:'Velachery',sv:'Wi-Fi 100 Mbps',pl:'₹699 /month',o:0,lp:'₹699 · 2 Dec',st:'Active',sf:'Mani R',t:'W',pd:true,cb:''},
+{id:'CUST-1049',n:'Bala S',m:'90031 22334',e:'bala.s@gmail.com',ad:'5, Beach Rd, Adyar, Chennai 600020',ar:'Adyar',sv:'Cable TV',pl:'Basic ₹200',o:600,lp:'₹200 · 2 Sep',st:'Active',sf:'Priya D',t:'C',pd:false,cb:'CBL-2049'},
+{id:'CUST-1050',n:'Ganesh T',m:'90032 33445',e:'ganesh.t@gmail.com',ad:'61, Gandhi Rd, K.K. Nagar, Chennai 600078',ar:'K.K. Nagar',sv:'Cable TV + Wi-Fi',pl:'Standard ₹400',o:0,lp:'₹1,100 · 1 Dec',st:'Active',sf:'Ramesh B',t:'B',pd:true,cb:'CBL-2050'},
+{id:'CUST-1051',n:'Hema L',m:'90033 44556',e:'hema.l@gmail.com',ad:'27, Usman Rd, T. Nagar, Chennai 600017',ar:'T. Nagar',sv:'Cable TV',pl:'Basic ₹200',o:200,lp:'₹200 · 4 Nov',st:'Active',sf:'Divya N',t:'C',pd:false,cb:'CBL-2051'},
+{id:'CUST-1101',n:'Kavin',m:'98411 20001',e:'kavin.r@gmail.com',ad:'14, Rajaji Street, Anna Nagar, Chennai 600040',ar:'Anna Nagar',sv:'Cable TV + Wi-Fi 100 Mbps',pl:'Standard ₹400 + Wi-Fi ₹699',o:1099,lp:'₹1,099 · 3 Nov',st:'Active',sf:'Suresh K',t:'B',pd:false,cb:'CBL-2101',fee:1099},
+{id:'CUST-1104',n:'Aakash',m:'98400 77012',e:'aakash.a@gmail.com',ad:'21, Shanthi Colony, Anna Nagar, Chennai 600040',ar:'Anna Nagar',sv:'Cable TV',pl:'Premium ₹800',o:800,lp:'₹800 · 4 Nov',st:'Active',sf:'Vijay A',t:'C',pd:false,cb:'CBL-2104',fee:800},
+{id:'CUST-1105',n:'Arul',m:'90033 44215',e:'arul.m@gmail.com',ad:'5, Ashok Pillar Road, K.K. Nagar, Chennai 600078',ar:'K.K. Nagar',sv:'Cable TV + Wi-Fi 200 Mbps',pl:'Standard ₹400 + Wi-Fi ₹999',o:1399,lp:'₹1,399 · 5 Nov',st:'Active',sf:'Ramesh B',t:'B',pd:false,cb:'CBL-2105',fee:1399},
+{id:'CUST-1106',n:'Arun',m:'98844 11678',e:'arun.s@gmail.com',ad:'40, Pondy Bazaar, T. Nagar, Chennai 600017',ar:'T. Nagar',sv:'Wi-Fi 30 Mbps',pl:'₹399 /month',o:798,lp:'₹399 · 2 Oct',st:'Active',sf:'Divya N',t:'W',pd:false,cb:'',fee:399}];
+const BASE={};CUSTS.forEach(c=>{BASE[c.id]=c.o});const LOGIN_IDS=new Set(['CUST-1042'].concat(["CUST-1101", "CUST-1104", "CUST-1105", "CUST-1106"]));
+const meC=()=>CUSTS.filter(c=>c.id===MYCID)[0]||CUSTS[0];const paidOf=id=>(ST&&ST.pm&&ST.pm[id])||0;
+const PAYRAW={'CUST-1042':[['2026-11-04',500,'UPI'],['2026-10-03',600,'UPI'],['2026-09-02',600,'Card'],['2026-08-04',600,'UPI']],
+'CUST-1043':[['2026-12-02',200,'UPI'],['2026-11-02',200,'UPI'],['2026-10-03',200,'Cash'],['2026-09-02',200,'UPI']],
+'CUST-1044':[['2026-09-01',499,'UPI'],['2026-08-02',499,'UPI'],['2026-07-03',499,'Card']],
+'CUST-1047':[['2026-11-05',400,'UPI'],['2026-10-04',400,'UPI'],['2026-09-05',400,'Cash']],
+'CUST-1048':[['2026-12-02',699,'UPI'],['2026-11-03',699,'UPI'],['2026-10-02',699,'Net Banking']],
+'CUST-1049':[['2026-09-02',200,'Cash'],['2026-08-03',200,'Cash'],['2026-07-04',200,'UPI']],
+'CUST-1050':[['2026-12-01',1100,'UPI'],['2026-11-02',1100,'UPI'],['2026-10-02',1100,'Card']],
+'CUST-1051':[['2026-11-04',200,'UPI'],['2026-10-04',200,'UPI'],['2026-09-03',200,'UPI']],
+'CUST-1101':[['2026-11-03', 1099, 'UPI'], ['2026-10-03', 1099, 'UPI'], ['2026-09-02', 1099, 'Card']],
+'CUST-1104':[['2026-11-04', 800, 'Card'], ['2026-10-02', 800, 'UPI'], ['2026-09-03', 800, 'Cash']],
+'CUST-1105':[['2026-11-05', 1399, 'UPI'], ['2026-10-03', 1399, 'UPI'], ['2026-09-04', 1399, 'Cash']],
+'CUST-1106':[['2026-10-02', 399, 'UPI'], ['2026-09-02', 399, 'UPI'], ['2026-08-03', 399, 'UPI']]};
+const PAYS={};let rc=500100;Object.keys(PAYRAW).forEach(k=>{PAYS[k]=PAYRAW[k].map(p=>({d:p[0],a:p[1],m:p[2],r:'RCT-'+(rc++)}))});
+const SVL={C:'Cable',W:'Wi-Fi',B:'Cable + Wi-Fi'},MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fD=d=>d.slice(8)+' '+MN[+d.slice(5,7)-1]+' '+d.slice(0,4);
+const STAFF0=[{n:'Suresh K',a:'Anna Nagar',mob:'98400 11122',c:true,on:true},{n:'Mani R',a:'Velachery',mob:'98400 33344',c:false,on:true},{n:'Priya D',a:'Adyar',mob:'98400 55566',c:true,on:false},{n:'Ramesh B',a:'K.K. Nagar',mob:'98400 77788',c:true,on:true},{n:'Divya N',a:'T. Nagar',mob:'98400 99900',c:false,on:true},{n:'Vijay A',a:'Anna Nagar',mob:'98400 22211',c:true,on:true}];
+const SEED_REGS=[{id:'S1',n:'Karthik M',m:'94455 22110',ar:'T. Nagar',svc:'Cable TV + Wi-Fi',t:'B'},{id:'S2',n:'Suresh B',m:'98400 77889',ar:'Velachery',svc:'Wi-Fi',t:'W'},{id:'S3',n:'Nithya R',m:'98400 66120',ar:'Anna Nagar',svc:'Cable TV',t:'C'}];
+const SEED_REQS=[{id:'q1',cid:'CUST-1044',type:'Hold',svc:'Wi-Fi',mon:1,why:'Travelling',st:'Pending'},{id:'q2',cid:'CUST-1047',type:'New installation',svc:'Cable',mon:1,why:'Second TV',st:'Pending'}];
+const PLANS=[['Basic',200,150,['150+ channels','All 10 categories','Add extras anytime']],['Standard',400,300,['300 channels','HD news & movies','Add extras anytime']],['Premium',800,600,['600 channels','Sports & HD bouquets','Add extras anytime']],['Ultimate',1000,1000,['All 1,000 channels','Every category','Best value']]];
+const WIFI=[[30,399,'300 GB'],[50,499,'600 GB'],[100,699,'1,500 GB'],[200,999,'Unlimited']];
+const CATS=[['Tamil',140],['English',110],['Hindi',160],['Sports',60],['News',120],['Movies',90],['Entertainment',130],['Kids',50],['Music',70],['Others',70]];
+const CC=[['#6366f1','#8b5cf6'],['#ec4899','#f472b6'],['#14b8a6','#2dd4bf'],['#f59e0b','#fb923c'],['#3b82f6','#60a5fa']];
+const APAL=['#6366f1','#14b8a6','#f59e0b','#ec4899','#84cc16','#ef4444','#8b5cf6','#10b981'];
+
+/* ============ shared state (kept in this browser so Customer, Staff and Admin see the same requests and payments) ============ */
+const KEY='cabletv.mini.v2';let MEM=null,ST=loadST();
+function loadST(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}o=o||MEM||{};
+ o.pays=o.pays||0;o.hist=o.hist||[];o.shots=o.shots||[];o.reqs=o.reqs||SEED_REQS.map(x=>Object.assign({},x));o.notifs=o.notifs||[];o.regs=o.regs||{};o.newRegs=o.newRegs||[];o.att=o.att||{};o.seen=o.seen||{};o.xstaff=o.xstaff||[];o.pm=o.pm||{};if(o.pays){o.pm['CUST-1042']=(o.pm['CUST-1042']||0)+o.pays;o.pays=0}return o}
+function saveST(){MEM=ST;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+window.addEventListener('storage',e=>{if(e.key===KEY&&SESS){ST=loadST();paintDash(false);toast('Updated from another tab')}});
+function notify(to,m,x){ST.notifs.unshift(Object.assign({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),to,m},x||{}))}
+const seedn=()=>[{to:'cust',cid:MYCID,m:'Welcome to SmartCable. Your December bill is ready: '+fmt(BASE[MYCID]||0)+', due on 10 Dec 2026.'},{to:'staff',sf:'Suresh K',m:'Reminder: 3 customers in your areas have dues this month.'},{to:'admin',m:'3 new registrations are waiting for your decision.'}];
+function allNotifs(){return ST.notifs.concat(seedn().map((n,i)=>Object.assign({id:'seed'+i,ts:0},n)))}
+
+/* derived numbers (the customer's own payments change their bill, the charts, and the admin/staff totals) */
+function custs(){const L=CUSTS.map(c=>{const p=paidOf(c.id);return(p>0||LOGIN_IDS.has(c.id))?Object.assign({},c,{o:Math.max(0,BASE[c.id]-p),pd:BASE[c.id]>0?p>=BASE[c.id]:c.pd}):c});
+ ST.newRegs.forEach(r=>{if(regStatus(r)==='ACTIVE')L.push({id:'CUST-'+(2100+ST.newRegs.indexOf(r)+1),n:r.n,m:r.m,e:'—',ad:r.ar,ar:r.ar,sv:r.svc,pl:'New connection',o:0,lp:'—',st:'Active',sf:staffForArea(r.ar),t:r.t,pd:null,cb:''})});
+ SEED_REGS.forEach(r=>{if(regStatus(r)==='ACTIVE')L.push({id:'CUST-'+(2000+SEED_REGS.indexOf(r)+1),n:r.n,m:r.m,e:'—',ad:r.ar,ar:r.ar,sv:r.svc,pl:'New connection',o:0,lp:'—',st:'Active',sf:staffForArea(r.ar),t:r.t,pd:null,cb:''})});return L}
+const isSub=c=>/^Active/.test(c.st),subs=()=>custs().filter(isSub).sort((a,b)=>a.id<b.id?-1:1);
+const collected=c=>sum(PAYS[c.id]||[],p=>p.d.slice(0,7)===CUR_M?p.a:0)+paidOf(c.id);
+const totalPaid=c=>sum(PAYS[c.id]||[],p=>p.a)+paidOf(c.id);
+const areasOf=L=>L.map(c=>c.ar).filter((v,i,a)=>a.indexOf(v)===i).sort();
+const acol=a=>APAL[areasOf(subs()).indexOf(a)%APAL.length]||'#6366f1';
+function staffForArea(a){const c=CUSTS.filter(x=>x.ar===a&&x.sf&&x.sf!=='—')[0];return c?c.sf:'Suresh K'}
+function regStatus(r){return ST.regs[r.id]||'PENDING'}
+const allRegs=()=>SEED_REGS.concat(ST.newRegs);
+/* who is "me" on the staff dashboard */
+function meName(){return SESS&&SESS.role==='staff'?(SESS.profile.name||'Suresh K'):'Suresh K'}
+function mySfName(){const n=meName();return CUSTS.some(c=>c.sf===n)?n:'Suresh K'}
+function mine(){const n=mySfName();return subs().filter(c=>c.sf===n)}
+
+/* ============ session / sign-in ============ */
+let SESS=null,TAB={admin:'ov',staff:'ov'},AM='c',PIECTX={};
+const DEMO_CUST=[{"u": "cbkavin", "p": "kavin@123", "id": "CUST-1101", "n": "Kavin", "m": "98411 20001", "ar": "Anna Nagar", "e": "kavin.r@gmail.com", "ad": "14, Rajaji Street, Anna Nagar, Chennai 600040", "mob": "9841120001"}, {"u": "cbaakash", "p": "aakash@123", "id": "CUST-1104", "n": "Aakash", "m": "98400 77012", "ar": "Anna Nagar", "e": "aakash.a@gmail.com", "ad": "21, Shanthi Colony, Anna Nagar, Chennai 600040", "mob": "9840077012"}, {"u": "cbarul", "p": "arul@123", "id": "CUST-1105", "n": "Arul", "m": "90033 44215", "ar": "K.K. Nagar", "e": "arul.m@gmail.com", "ad": "5, Ashok Pillar Road, K.K. Nagar, Chennai 600078", "mob": "9003344215"}, {"u": "cbarun", "p": "arun@123", "id": "CUST-1106", "n": "Arun", "m": "98844 11678", "ar": "T. Nagar", "e": "arun.s@gmail.com", "ad": "40, Pondy Bazaar, T. Nagar, Chennai 600017", "mob": "9884411678"}],DEMO_STAFF=[{"u": "cbstaff01", "p": "staff01", "id": "Staff 01", "n": "Suresh K", "m": "98400 11122", "ar": "Anna Nagar", "mob": "9840011122"}, {"u": "cbstaff02", "p": "staff02", "id": "Staff 02", "n": "Mani R", "m": "98400 33344", "ar": "Velachery", "mob": "9840033344"}, {"u": "cbstaff03", "p": "staff03", "id": "Staff 03", "n": "Priya D", "m": "98400 55566", "ar": "Adyar", "mob": "9840055566"}, {"u": "cbstaff04", "p": "staff04", "id": "Staff 04", "n": "Ramesh B", "m": "98400 77788", "ar": "K.K. Nagar", "mob": "9840077788"}, {"u": "cbstaff05", "p": "staff05", "id": "Staff 05", "n": "Divya N", "m": "98400 99900", "ar": "T. Nagar", "mob": "9840099900"}, {"u": "cbstaff06", "p": "staff06", "id": "Staff 06", "n": "Vijay A", "m": "98400 22211", "ar": "Anna Nagar", "mob": "9840022211"}];
+const DEMO_CUST_ID={user01:'CUST-1042'};DEMO_CUST.forEach(c=>{DEMO_CUST_ID[c.u]=c.id});
+function demoFind(role,u,p,nopw){u=String(u||'').toLowerCase();let L=[];
+ if(role==='Admin')L=[{u:'admin',p:'mypassword',profile:{name:'Main Admin'}}];
+ else if(role==='Customer')L=[{u:'user01',p:'mypassword01',profile:{name:'Ravi Kumar',mobile:'9876543212',email:'ravi.kumar@gmail.com',ad:'12, 3rd Street, Anna Nagar, Chennai 600040',ar:'Anna Nagar'}}].concat(DEMO_CUST.map(c=>({u:c.u,p:c.p,profile:{name:c.n,mobile:c.mob,email:c.e,ad:c.ad,ar:c.ar}})));
+ else L=DEMO_STAFF.map(x=>({u:x.u,p:x.p,profile:{id:x.id,name:x.n,mobile:x.mob,area:x.ar}}));
+ return L.filter(x=>x.u===u&&(nopw||x.p===p))[0]||null}
+const topbar=(r)=>`<div class="top"><div class="brand"><span class="lg">📺</span><span class="t">Smart<b>Cable</b></span></div><div class="tr">${r||''}</div></div>`;
+function home(){SESS=null;app.innerHTML=topbar('<button class="btn sm" data-act="roles">Sign in</button>')+`<div id="land" data-act="roles" tabindex="0" role="button" aria-label="Tap anywhere to sign in"><div class="hero"><i class="dot" style="width:120px;height:120px;top:-30px;left:40%"></i><i class="dot" style="width:70px;height:70px;bottom:20px;left:8%;animation-delay:-4s"></i>
+<div><h1>Cable TV &amp; Broadband,<br>made simple.</h1><p>1,000+ channels, fast Wi-Fi and one easy monthly bill. Pay with a QR scan and follow every bill from your phone.</p><button class="cta">Sign in &rarr;</button><br><span class="tip">👆 Tap anywhere on this page to sign in</span></div>
+<svg viewBox="0 0 250 200" role="img" aria-label="TV and Wi-Fi"><rect x="18" y="34" width="176" height="116" rx="18" fill="#fff"/><rect x="32" y="48" width="148" height="88" rx="10" fill="#ede9ff"/><path d="M88 76l44 20-44 20z" fill="#9333ea"/><rect x="88" y="156" width="42" height="10" rx="5" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"><path class="wf" d="M186 58a38 38 0 0 1 38 38"/><path class="wf wf2" d="M186 32a64 64 0 0 1 64 64"/></g><circle cx="188" cy="98" r="8" fill="#fde68a"/></svg></div>
+<div class="sec rv"><h2>Our services</h2><div class="sv">${[['📺','Cable TV','Hundreds of channels in one simple plan','#6366f1','#8b5cf6'],['📶','Wi-Fi','Fast home internet, 30 to 200 Mbps','#14b8a6','#06b6d4'],['💳','Pay easily','Scan the QR, upload the screenshot, see Paid at once','#f59e0b','#f97316'],['🤝','Area staff','A local staff member for your area','#ec4899','#f472b6']].map(x=>`<div class="card svc" style="--a:${x[3]};--b:${x[4]}"><div class="ic">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div></div>
+<div class="sec rv" style="text-align:center"><button class="btn pulse">Sign in to continue &rarr;</button></div></div>`;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.rv').forEach(x=>io.observe(x));window.scrollTo(0,0)}
+function roles(){loginView('Customer')}
+const RIC={Customer:'🏠',Staff:'🧑‍🔧',Admin:'🛡️'};
+function loginView(role,reg){const c=role==='Customer';
+ app.innerHTML=topbar('<button class="ghost" data-act="home">← Home</button>')+`<div class="enter"><div class="authwrap"><div class="card flat auth"><div class="alg">📺</div><h2>${reg?'Create account':'Welcome back'}</h2><div class="mut" style="text-align:center;margin:-4px 0 14px">${reg?'Sign up as a customer':'Choose who you are, then sign in'}</div>`
+ +(reg?'':`<div class="rt" role="tablist">${['Customer','Staff','Admin'].map(r=>`<button type="button" role="tab" aria-selected="${r===role}" class="${r===role?'on':''}" data-act="login" data-r="${r}"><span>${RIC[r]}</span>${r}</button>`).join('')}</div>`)
+ +`<form id="f" autocomplete="on">`
+ +(reg?'<label>Full name<input id="n" required></label><label>Mobile<input id="m" inputmode="numeric" maxlength="10" required></label><label>Email<input id="e" type="email" required></label><label>Area<input id="a"></label>':'')
+ +`<label>Username<input id="lu" autocomplete="username" autocapitalize="none" required></label><label>Password<input id="lp" type="password" autocomplete="${reg?'new':'current'}-password" required></label>`
+ +`<div class="arow"><label class="chk"><input id="sh" type="checkbox"> Show password</label>${reg?'':`<button type="button" class="lnk" data-act="forgot" data-r="${role}">Forgot password?</button>`}</div>`
+ +`<div class="err" id="er" role="status"></div><button class="btn">${reg?'Create account':'Sign in'}</button>`
+ +(c?`<button type="button" class="lnk" data-act="${reg?'login':'signup'}" data-r="Customer">${reg?'Already have an account? Sign in':'New customer? Create account'}</button>`:'')+'</form></div>'+(reg?'':demoPanel(role))+'</div></div>';
+ $('#sh').onchange=function(){$('#lp').type=this.checked?'text':'password'};
+ /* keyboard: Enter or Shift+Enter in Username goes to Password; Enter or Shift+Enter in Password signs in */
+ $('#lu').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#lp').focus()}});
+ $('#lp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}});
+ $('#lu').focus();window.scrollTo(0,0);
+ $('#f').onsubmit=e=>{e.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value,er=$('#er');er.className='err';er.textContent='';
+  if(reg){api('register',{name:$('#n').value,mobile:$('#m').value,email:$('#e').value,ar:$('#a').value,ad:'',username:u,password:p}).then(r=>{if(r.s===200){loginView(role);$('#er').className='okm';$('#er').textContent='Account created. Please sign in.'}else if(r.s===0)er.textContent='Sign up works only on the live server.';else er.textContent=r.j.error||'Could not create account.'});return}
+  api('login',{role,username:u,password:p}).then(r=>{
+   if(r.s===200)return me(role,u);
+   const dm=demoFind(role,u,p);
+   /* Demo sign-in: used only when the server is not reachable (preview). Staff 01 is now a real server login too. */
+   if(dm&&r.s===0)return startDemo(role,dm.u);
+   er.textContent=r.s===0?'Server not reachable. In preview mode only the demo sign-ins work.':(r.j.error||'Sign in failed.')})}}
+function demoPanel(role){
+ if(role==='Customer')return `<div class="card flat demo"><h3>Demo customers</h3><div class="mut sm" style="margin-bottom:6px">Tap Use to fill the sign-in boxes.</div>${DEMO_CUST.map((c,i)=>`<div class="dm"><div><b>${E(c.n)}</b><div class="mut sm">${c.id} · ${E(c.ar)} · ${c.m}</div><div class="cr">Username <code>${c.u}</code> · Password <code>${E(c.p)}</code></div></div><button type="button" class="btn sm alt" data-act="usecred" data-r="Customer" data-i="${i}">Use</button></div>`).join('')}</div>`;
+ if(role==='Staff')return `<div class="card flat demo"><h3>Demo staff</h3><div class="mut sm" style="margin-bottom:6px">One staff per area, two for the big area.</div>${DEMO_STAFF.map((x,i)=>`<div class="dm"><div><b>${E(x.n)}</b><div class="mut sm">${x.id} · ${E(x.ar)} · ${x.m}</div><div class="cr" id="cr${i}" hidden>Username <code>${x.u}</code> · Password <code>${E(x.p)}</code> <button type="button" class="lnk" data-act="usecred" data-r="Staff" data-i="${i}">Use</button></div></div><button type="button" class="btn sm alt" data-act="credtoggle" data-i="${i}">Username &amp; Password</button></div>`).join('')}</div>`;
+ return ''}
+function forgotOpen(role){const A=role==='Admin',C=role==='Customer';
+ if(role==='Staff'){openBox(boxHead('Forgot password','Staff')+'<p>Staff passwords are reset by the admin. Please ask the admin to set a new password for your account.</p><button class="btn" data-act="close">OK</button>');return}
+ openBox(boxHead('Forgot password',role)+`<form id="fg"><label>Username<input id="fu" autocapitalize="none" required></label>`
+  +(A?'<label>Recovery code<input id="fp" required></label>':'<label>Registered mobile<input id="fp" inputmode="numeric" maxlength="10" required></label><label>Registered email<input id="fe" type="email" required></label>')
+  +'<label>New password (8+ characters)<input id="fn" type="password" minlength="8" required></label><div class="err" id="fr" role="status"></div><button class="btn">Reset password</button></form>');
+ $('#fg').onsubmit=e=>{e.preventDefault();const er=$('#fr');er.className='err';er.textContent='';
+  api('forgot',{role,username:$('#fu').value.trim(),proof:$('#fp').value,email:A?'':$('#fe').value,newPassword:$('#fn').value}).then(r=>{
+   if(r.s===200){closeBox();loginView(role);$('#er').className='okm';$('#er').textContent='Password changed. Please sign in.'}
+   else er.textContent=r.s===0?'Password reset works only on the live server.':(r.j.error||'Could not reset password.')})}}
+function startDemo(role,user){const dm=demoFind(role,user,null,true);if(!dm)return home();try{sessionStorage.setItem('cabletv.mini.demo',role+':'+dm.u)}catch(e){}
+ SESS={role:role.toLowerCase(),username:dm.u,profile:dm.profile,demo:true};dash(true)}
+function me(role,u){return api('me').then(r=>{if(r.s===200&&r.j.role){SESS={role:r.j.role,username:r.j.username||u,profile:r.j.profile||{},demo:false};dash(true)}else{$('#er').textContent='Signed in, but the session was not kept. Check that cookies are allowed.'}})}
+function out(){api('logout',{});try{sessionStorage.removeItem('cabletv.mini.demo')}catch(e){}closeBox();home()}
+
+/* ============ dashboards ============ */
+const ROLEUI={customer:['#6366f1','#a855f7','#ec4899','🏠'],staff:['#0ea5a4','#3b82f6','#8b5cf6','🧑‍🔧'],admin:['#ec4899','#8b5cf6','#f59e0b','🛡️']};
+function unread(role){const s=ST.seen[role]||0;return notifFor(role).filter(n=>n.ts>s).length}
+function notifFor(role){return allNotifs().filter(n=>n.to===role||(role==='cust'&&0)).filter(n=>role==='admin'||(role==='staff'?(!n.sf||n.sf===mySfName()):n.cid===MYCID))}
+const nrole=()=>SESS.role==='customer'?'cust':SESS.role;
+function dash(first){AM='c';if(SESS.role==='customer')MYCID=DEMO_CUST_ID[SESS.username]||'CUST-1042';const R=SESS.role,u=ROLEUI[R],name=SESS.profile.name||(R==='admin'?'Admin':SESS.username),nu=unread(nrole());
+ app.innerHTML=topbar(`<button class="bell" data-act="bell" aria-label="Notifications">🔔<i class="${nu?'on':''}" id="bn">${nu}</i></button><button class="ghost" data-act="signout">Sign out</button>`)
+ +`<div><div class="banner a-rise" style="--a:${u[0]};--b:${u[1]};--c:${u[2]}"><h1>Hello, ${E(name)}</h1><p>${R==='customer'?MYCID+' · '+E(SESS.profile.ar||'Anna Nagar')+' · <b>Active</b>':R==='staff'?'Area staff · '+E(SESS.profile.area||'Anna Nagar'):'Admin · overview of the whole network'}</p><div class="em">${u[3]}</div></div>${SESS.demo?'<div class="pv a-rise">Preview mode · sample data</div>':'<div class="pv">Sample data</div>'}<div id="dv"></div></div>`;
+ paintDash(first)}
+function paintDash(first){if(!SESS)return;const R=SESS.role,dv=$('#dv');if(!dv)return;
+ dv.className=first?'enter':'';dv.innerHTML=R==='customer'?custView():R==='staff'?staffView():adminView();
+ const nu=unread(nrole()),b=$('#bn');if(b){b.textContent=nu;b.classList.toggle('on',nu>0)}
+ listPaint();if(first){countUp(dv);if(R==='admin')loadStaffApi()}}
+const tabsH=(role,list)=>`<div class="tabs">${list.map(t=>`<button data-act="tab" data-t="${t[0]}" class="${TAB[role]===t[0]?'on':''}">${t[1]}${t[2]?`<span class="nb">${t[2]}</span>`:''}</button>`).join('')}</div>`;
+const kpi=(ic,label,val,c,o)=>{o=o||{};return `<div class="card kpi${o.act?' tap':''}" ${o.act?`data-act="${o.act}"`:''} style="--a:${c[0]};--b:${c[1]}"><div class="ic">${ic}</div><div><b ${typeof val==='number'?`data-count="${val}" data-m="${o.m?1:0}"`:''}>${typeof val==='number'?(o.m?fmt(val):num(val)):val}</b><span>${label}${o.act?' ›':''}</span></div></div>`};
+
+/* ---------- Customer ---------- */
+const reqDesc=r=>r.plan?r.type+' · '+r.plan:r.type+' · '+r.svc+(r.type==='Hold'?' · '+r.mon+' month'+(r.mon>1?'s':''):'');
+const stP=s=>s==='Accepted'?'<span class="pill ok">Accepted</span>':s==='Rejected'?'<span class="pill bad">Rejected</span>':'<span class="pill">Pending</span>';
+function payHist(id){const own=ST.hist.filter(h=>(h.cid||'CUST-1042')===id);return own.concat(PAYS[id]||[])}
+function custView(){const c0=meC(),p=SESS.profile,paid=paidOf(MYCID),base=BASE[MYCID]||0,fee=c0.fee||0,due=Math.max(0,base-paid),ok=due===0,myR=ST.reqs.filter(r=>r.cid===MYCID),st=c0.sf,stf=STAFF0.filter(s=>s.n===st)[0]||STAFF0[0],H=payHist(MYCID),NF=notifFor('cust');
+ return `<div class="g">
+<div class="card bill flat ${ok?'paid-ok':''}"><h2>This month's bill</h2><div class="big" data-count="${due}" data-m="1">${fmt(due)}</div><div class="mut sm" style="margin:2px 0 10px">${ok?'All paid. Thank you!':'Total amount due'}</div>
+<div class="row"><span>Previous outstanding</span><b>${fmt(Math.max(0,base-fee))}</b></div><div class="row"><span>Current subscription (${SVL[c0.t]})</span><b>${fmt(Math.min(fee,base))}</b></div><div class="row"><span>Payments received</span><b>${fmt(paid)}</b></div><div class="row tot"><span>Total amount due</span><span>${fmt(due)}</span></div>
+<div class="mut sm">Due date: ${DUE_DATE} · ${ok?'<span class="pill ok">Paid</span>':paid?`<span class="pill bad">Unpaid · ${fmt(due)} left</span>`:'<span class="pill">Unpaid</span>'}</div>
+<div style="margin-top:12px">${ok?'<button class="btn alt" disabled>Paid ✓</button>':'<button class="btn pulse" data-act="pay">Pay Now</button>'}</div></div>
+<div class="card"><h2>My account</h2><div class="row"><span>Customer ID</span><b>${MYCID}</b></div><div class="row"><span>Name</span><b>${E(p.name||c0.n)}</b></div><div class="row"><span>Mobile</span><b>${E(p.mobile||c0.m)}</b></div><div class="row"><span>Email</span><b>${E(p.email||c0.e)}</b></div><div class="row"><span>Address</span><b>${E(p.ad||c0.ad)}</b></div><div class="row"><span>My plan</span><b>${c0.sv}</b></div><div class="row"><span>Status</span><span class="pill ok">Active</span></div></div>
+<div class="card"><h2>Your area staff</h2><div class="row"><span><b>${st}</b><br><span class="mut sm">${stf.a} · ${stf.c?'cash collection available':'no cash collection'}</span></span><span class="pill ok">Active</span></div><div class="row"><span>Mobile</span><b>${stf.mob}</b></div></div>
+<div class="card"><h2>Notifications</h2>${NF.slice(0,5).map(n=>`<div class="nrow">${E(n.m)}<div class="mut sm">${n.ts?new Date(n.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'Today'}</div></div>`).join('')||'<div class="mut">No notifications.</div>'}</div>
+<div class="card"><h2>My requests</h2>${myR.map(r=>`<div class="row"><span><b>${E(reqDesc(r))}</b>${r.why?`<br><span class="mut sm">${E(r.why)}</span>`:''}</span>${stP(r.st)}</div>`).join('')||'<div class="mut">No requests yet.</div>'}
+<h3 style="margin-top:14px">Send a request</h3><form id="rq"><select id="rt"><option>Hold</option><option>Remove service</option><option>New installation</option><option>Cancel installation</option></select><select id="rs"><option>Cable</option><option>Wi-Fi</option><option>Both</option></select><select id="rm"><option value="1">1 month</option><option value="2">2 months</option></select><input id="rw" placeholder="Reason (optional)"><button class="btn" data-act="sendreq" type="button">Send request</button></form><div class="mut sm" style="margin-top:6px">The admin must accept it. Your area staff can see it.</div></div>
+<div class="card"><h2>Payment history <span class="pill in">read-only</span></h2>${H.slice(0,6).map(h=>`<div class="row"><span><b>${fmt(h.a)}</b> · ${h.m}<br><span class="mut sm">${h.r}</span></span><span class="mut sm">${h.d.length===10?fD(h.d):h.d}</span></div>`).join('')}</div>
+</div>
+<div class="sec"><h2>Change or add a plan</h2><div class="seg" id="ps"><button class="on" data-act="pk" data-k="c">Cable TV</button><button data-act="pk" data-k="w">Wi-Fi</button></div><div class="g3" id="pg">${planCards('c')}</div></div>
+<div class="g mt"><div class="card"><h2>Installation <span class="pill">optional</span></h2><div class="mut sm">Tap Send only when you want a new connection. The admin and your area staff are told only then.</div><form style="margin-top:8px"><select id="is"><option>Cable TV</option><option>Wi-Fi</option><option>Cable TV + Wi-Fi</option></select><input id="ia" placeholder="Installation address"><button class="btn" type="button" data-act="sendinst">Send installation details</button></form></div>
+<div class="card"><h2>How billing works</h2>${[['#6366f1','Bill on the 1st of every month'],['#14b8a6','Due 10 days after the bill date'],['#f59e0b','Reminder one day before due'],['#ec4899','Unpaid amounts carry forward']].map((x,i)=>`<div class="stp" style="--c:${x[0]}"><i>${i+1}</i><div>${x[1]}</div></div>`).join('')}</div></div>`}
+function planCards(k){return k==='c'?PLANS.map((p,i)=>`<div class="card plan flat${i===1?' pop':''}" style="cursor:default"><b>${p[0]}</b><div class="price">${fmt(p[1])}<small> /month</small></div><ul>${p[3].map(x=>`<li>${E(x)}</li>`).join('')}</ul><button class="btn sm" style="margin-top:10px" data-act="applyplan" data-k="c" data-i="${i}">Apply for this plan</button></div>`).join(''):WIFI.map((w,i)=>`<div class="card plan flat${i===2?' pop':''}" style="cursor:default"><b>${w[0]} Mbps</b><div class="price">${fmt(w[1])}<small> /month</small></div><ul><li>Data: ${w[2]}</li></ul><button class="btn sm" style="margin-top:10px" data-act="applyplan" data-k="w" data-i="${i}">Apply</button></div>`).join('')}
+function sendReq(x){const c=meC(),r=Object.assign({id:'r'+Date.now(),cid:MYCID,st:'Pending'},x);ST.reqs.unshift(r);
+ notify('admin','Request from '+c.n+' ('+c.id+'): '+reqDesc(r)+'. Waiting for your decision.',{rid:r.id});notify('staff','Request from '+c.n+': '+reqDesc(r)+'. Pending admin decision.',{sf:c.sf});notify('cust','Request sent: '+reqDesc(r)+'. Pending admin decision.',{cid:MYCID});
+ saveST();paintDash(false);toast('Request sent to the admin and your area staff')}
+
+/* ---------- payment sheet: QR + screenshot with amount ---------- */
+function payOpen(){const due=Math.max(0,(BASE[MYCID]||0)-paidOf(MYCID));if(!due){toast('Already paid');return}
+ openBox(boxHead('Pay '+fmt(due),'Scan with any UPI app')+`<div class="qr"><img alt="UPI QR code" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 41 41%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2241%22 height=%2241%22 fill=%22%23fff%22/%3E%3Cpath d=%22M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM25 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM21 12h1v1h-1zM26 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM30 13h1v1h-1zM34 13h1v1h-1zM36 13h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM24 14h1v1h-1zM31 14h1v1h-1zM34 14h1v1h-1zM35 14h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM36 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM35 18h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM35 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM35 20h1v1h-1zM5 21h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM35 21h1v1h-1zM4 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM28 22h1v1h-1zM32 22h1v1h-1zM33 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM32 23h1v1h-1zM34 23h1v1h-1zM35 23h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM21 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM36 24h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM9 25h1v1h-1zM13 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM25 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM29 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM35 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM17 28h1v1h-1zM21 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM35 28h1v1h-1zM36 28h1v1h-1zM12 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM17 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM27 33h1v1h-1zM31 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM35 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM24 34h1v1h-1zM27 34h1v1h-1zM29 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM16 35h1v1h-1zM17 35h1v1h-1zM18 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM22 35h1v1h-1zM25 35h1v1h-1zM29 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM34 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM13 36h1v1h-1zM14 36h1v1h-1zM15 36h1v1h-1zM17 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM21 36h1v1h-1zM24 36h1v1h-1zM26 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM32 36h1v1h-1zM33 36h1v1h-1zM35 36h1v1h-1z%22 fill=%22%23000%22/%3E%3C/svg%3E"><b>${fmt(due)}</b><div class="mut sm">Scan this QR with any UPI app and pay. Demo QR code.</div></div><div class="shotc" data-act="shot"><span>📎 Upload payment screenshot</span><span>›</span></div>`)}
+function shotOpen(){openBox(boxHead('Payment screenshot','Enter the amount you paid and add the screenshot. Your bill status changes by that amount.')+`<form><input id="sa" inputmode="numeric" placeholder="Amount paid (₹)"><input id="sf" type="file" accept="image/*" style="display:none"><button class="btn alt" type="button" id="sadd" data-act="pickfile">Add file</button><img class="shot-th" id="simg" alt="Screenshot preview"><div class="err" id="se" role="status"></div><button class="btn" type="button" data-act="shotgo">Submit</button></form>`);
+ $('#sf').onchange=function(){const f=this.files[0];if(!f)return;$('#sadd').textContent=f.name.slice(0,28);const r=new FileReader();r.onload=()=>{$('#simg').src=r.result;$('#simg').style.display='block'};r.readAsDataURL(f)}}
+function shrink(f,cb){const r=new FileReader();r.onerror=()=>cb(null);r.onload=()=>{const im=new Image();im.onerror=()=>cb(null);im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.55))};im.src=r.result};r.readAsDataURL(f)}
+function shotGo(){const e=$('#se'),a=Math.round(+$('#sa').value),f=$('#sf').files[0];
+ if(!(a>0)){e.textContent='Enter the amount you paid.';return}
+ if(!f||!/^image\//.test(f.type)){e.textContent='Add your payment screenshot (an image).';return}
+ if(f.size>10e6){e.textContent='Image is too large. Use a screenshot under 10 MB.';return}
+ shrink(f,img=>{if(!img){e.textContent='Could not read this image. Try another screenshot.';return}
+  const ts=Date.now(),rcpt='RCT-'+String(ts).slice(-6),c=meC();ST.pm[MYCID]=paidOf(MYCID)+a;const left=Math.max(0,(BASE[MYCID]||0)-paidOf(MYCID)),full=left===0;
+  ST.hist.unshift({cid:MYCID,d:'Today',a,m:'UPI (screenshot)',r:rcpt});ST.shots.unshift({ts,who:c.n,a,r:rcpt,img});ST.shots=ST.shots.slice(0,3);
+  const stt=full?'Status: Paid.':'Status: Unpaid, '+fmt(left)+' still due.',pm='Payment screenshot from '+c.n+' ('+c.id+') · area '+c.ar+': '+fmt(a)+' paid. '+stt;
+  notify('admin',pm);notify('staff',pm,{sf:c.sf});notify('cust',full?'Payment received: '+fmt(a)+'. Status: Paid. Receipt '+rcpt+'. Thank you!':'Payment received: '+fmt(a)+'. Status: Unpaid, '+fmt(left)+' still due.',{cid:MYCID});
+  saveST();closeBox();paintDash(false);toast(full?'Payment submitted – status: Paid':'Payment submitted – status: Unpaid, '+fmt(left)+' due');if(full)confetti()})}
+
+/* ---------- charts ---------- */
+const lite=h=>{const n=parseInt(h.slice(1),16),c=v=>Math.min(255,Math.round(v+(255-v)*.35));return `rgb(${c(n>>16&255)},${c(n>>8&255)},${c(n&255)})`};
+function donut(id,items,ctr,f){const it=items.filter(x=>x[1]>0),tot=sum(it,x=>x[1]);if(!tot)return '<div class="mut">No data yet.</div>';
+ const R=38,C=2*Math.PI*R;let off=0,sv=`<svg class="dn" viewBox="0 0 100 100" role="img"><defs>${it.map((x,i)=>`<linearGradient id="${id}g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lite(x[2])}"/><stop offset="1" stop-color="${x[2]}"/></linearGradient>`).join('')}<filter id="${id}s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-opacity=".28"/></filter></defs><g filter="url(#${id}s)">`;
+ it.forEach((x,i)=>{const l=C*x[1]/tot,g=it.length>1?1.2:0;sv+=`<g class="sl" data-act="pie" data-pie="${id}" data-k="${E(x[3])}"><circle cx="50" cy="50" r="${R}" fill="none" stroke="url(#${id}g${i})" stroke-width="16" stroke-dasharray="${Math.max(0,l-g)} ${C-l+g}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/></g>`;off+=l});
+ sv+=`</g><text class="ctr" x="50" y="53" text-anchor="middle" font-size="11">${ctr}</text></svg>`;
+ return `<div class="pie"><div>${sv}</div><div class="lgd">${it.map(x=>`<div data-act="pie" data-pie="${id}" data-k="${E(x[3])}"><i style="background:${x[2]}"></i>${E(x[0])}: <b>${f(x[1])}</b> (${Math.round(x[1]*100/tot)}%)</div>`).join('')}</div></div>`}
+const SLICE={coll:['Collected this month',c=>collected(c)>0,'#10b981'],pend:['Pending',c=>c.o>0,'#f59e0b'],C:['Cable only',c=>c.t==='C','#6366f1'],W:['Wi-Fi only',c=>c.t==='W','#14b8a6'],B:['Cable + Wi-Fi',c=>c.t==='B','#f59e0b'],wpaid:['Wi-Fi paid',c=>c.t!=='C'&&c.pd===true,'#10b981'],wunpaid:['Wi-Fi not paid',c=>c.t!=='C'&&c.pd===false,'#ef4444'],paid:['Paid',c=>c.pd===true,'#10b981'],unpaid:['Not paid',c=>c.pd===false,'#ef4444']};
+const sliceOf=k=>SLICE[k]||[k,c=>c.ar===k,acol(k)];
+function drill(L){const P=L.filter(c=>c.pd===true),N=L.filter(c=>c.pd===false);
+ return `<div class="scroll"><table><tr><th>Category</th><th>Customers</th><th>Amount</th></tr><tr><td><span class="pill ok">Paid</span></td><td>${P.length}</td><td>${fmt(sum(P,collected))} <span class="mut sm">collected</span></td></tr><tr><td><span class="pill bad">Not paid</span></td><td>${N.length}</td><td>${fmt(sum(N,c=>c.o))} <span class="mut sm">outstanding</span></td></tr></table></div>
+ <div class="scroll" style="margin-top:8px"><table><tr><th>Area</th><th>Customers</th><th>Paid</th><th>Not paid</th><th>Outstanding</th></tr>${areasOf(L).map(a=>{const X=L.filter(c=>c.ar===a);return `<tr><td><i class="dotc" style="background:${acol(a)}"></i>${E(a)}</td><td>${X.length}</td><td>${X.filter(c=>c.pd===true).length}</td><td>${X.filter(c=>c.pd===false).length}</td><td>${fmt(sum(X,c=>c.o))}</td></tr>`}).join('')}</table></div>`}
+function pieOpen(id,k){const S=PIECTX[id]?PIECTX[id]():subs(),s=sliceOf(k),L=S.filter(s[1]);
+ openBox(boxHead(`<i class="dotc" style="background:${s[2]}"></i>${E(s[0])}`,`${L.length} customer${L.length===1?'':'s'}`)+(L.length?drill(L)+'<h3 style="margin-top:14px">Customers</h3>'+L.map(c=>`<div class="pmc" data-act="cust" data-id="${c.id}"><span><b>${E(c.n)}</b><br><span class="mut sm">${c.id} · ${E(c.ar)} · ${SVL[c.t]}</span></span><span style="text-align:right"><span class="pill ${c.pd===true?'ok':c.pd===false?'bad':''}">${c.pd===true?'Paid':c.pd===false?'Not paid':'New'}</span><br><span class="mut sm">${fmt(c.o)} due</span></span></div>`).join(''):'<div class="mut">No customers in this slice.</div>'))}
+function areaBlock(S,id){const m=AM,money=m==='p'||m==='d',val=L=>m==='c'?L.length:m==='w'?L.filter(c=>c.t!=='C').length:m==='p'?sum(L,collected):sum(L,c=>c.o),f=money?fmt:num,
+ d=areasOf(S).map(a=>[a,val(S.filter(c=>c.ar===a)),acol(a),a]),tot=sum(d,x=>x[1]),R=d.slice().sort((a,b)=>b[1]-a[1]),mx=(R[0]&&R[0][1])||1;
+ const best=(()=>{let b=null;R.forEach(x=>{const L=S.filter(c=>c.ar===x[3]),a=sum(L,collected),n=sum(L,c=>c.o);if(a+n>0){const r=a/(a+n);if(!b||r>b.r)b={n:x[0],r}}});return b})();
+ const labs={c:'customers',p:'collected',d:'pending',w:'Wi-Fi customers'};
+ return `<div class="seg" id="as">${[['c','Customers'],['p','Collected'],['d','Pending']].concat(id==='pie4'?[['w','Wi-Fi']]:[]).map(x=>`<button data-act="am" data-m="${x[0]}" class="${AM===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`+donut(id,d,money?fmt(tot):num(tot),f)
+ +(R.length?`<div class="rk"><div class="mut sm" style="font-weight:800">Ranking by ${labs[m]}</div>${R.map(x=>`<div class="r" data-act="pie" data-pie="${id}" data-k="${E(x[3])}"><div class="row" style="border:0;padding:0"><span><i class="dotc" style="background:${x[2]}"></i>${E(x[0])}</span><b>${f(x[1])}</b></div><div class="bar"><span style="width:${x[1]>0?Math.max(4,Math.round(x[1]*100/mx)):0}%;background:${x[2]}"></span></div></div>`).join('')}</div>
+ <div class="facts"><div>Highest<b>${E(R[0][0])} · ${f(R[0][1])}</b></div><div>Lowest<b>${E(R[R.length-1][0])} · ${f(R[R.length-1][1])}</b></div><div>Average per area<b>${f(Math.round(tot/R.length))}</b></div><div>Best collection rate<b>${best?E(best.n)+' · '+Math.round(best.r*100)+'%':'—'}</b></div></div>`:'')}
+function bars(vals){const mx=Math.max.apply(null,vals.map(v=>v[1]).concat([1]));return `<div class="bars">${vals.map((v,i)=>`<div title="${v[0]}: ${fmt(v[1])}"><em>${v[1]?'₹'+(v[1]>=1000?(v[1]/1000).toFixed(1)+'k':v[1]):'—'}</em><span style="height:${Math.max(3,Math.round(v[1]*100/mx*.78))}%;animation-delay:${i*.08}s"></span>${v[0]}</div>`).join('')}</div>`}
+function revBars(L){const ms=['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];return bars(ms.map(m=>[MN[+m.slice(5)-1],sum(L,c=>sum(PAYS[c.id]||[],p=>p.d.slice(0,7)===m?p.a:0))+(m===CUR_M?sum(L,c=>paidOf(c.id)):0)]))}
+function areaTable(S,wifi){return '<div class="scroll"><table><tr><th>Area</th><th>Customers</th><th>Collected</th><th>Pending</th>'+(wifi?'<th>Wi-Fi paid</th>':'')+'</tr>'+areasOf(S).map(a=>{const L=S.filter(c=>c.ar===a),W=L.filter(c=>c.t!=='C');return `<tr class="clk" data-act="pie" data-pie="pie4" data-k="${E(a)}"><td><i class="dotc" style="background:${acol(a)}"></i>${E(a)}</td><td>${L.length}</td><td>${fmt(sum(L,collected))}</td><td>${fmt(sum(L,c=>c.o))}</td>${wifi?`<td>${W.filter(c=>c.pd===true).length} / ${W.length}</td>`:''}</tr>`}).join('')+'</table></div>'}
+function custTable(L){return '<div class="scroll"><table><tr><th>Name</th><th>Area</th><th>Service</th><th>Status</th><th>Outstanding</th></tr>'+(L.length?L.map(c=>`<tr class="clk" data-act="cust" data-id="${c.id}"><td><b>${E(c.n)}</b><br><span class="mut sm">${c.id}${c.cb?' · '+c.cb:''}</span></td><td>${E(c.ar)}</td><td>${SVL[c.t]}</td><td><span class="pill ${c.pd===true?'ok':c.pd===false?'bad':''}">${c.pd===true?'Paid':c.pd===false?'Not paid':'New'}</span></td><td>${fmt(c.o)}</td></tr>`).join(''):'<tr><td colspan="5" class="mut">No customers found.</td></tr>')+'</table></div>'}
+function custOpen(id){const c=custs().filter(x=>x.id===id)[0];if(!c)return;const r=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`,R=ST.reqs.filter(x=>x.cid===id),H=payHist(id);
+ openBox(boxHead(E(c.n),c.id)+r('Cable ID',c.cb||'—')+r('Mobile',E(c.m))+r('Email',E(c.e))+r('Address',E(c.ad))+r('Area',E(c.ar))+r('Services',E(c.sv))+r('Plan',E(c.pl))+r('Outstanding',fmt(c.o))+r('Last payment',E(paidOf(c.id)?'₹'+paidOf(c.id)+' · today':c.lp))+r('Status',E(c.st))+r('Assigned staff',E(c.sf))
+ +(R.length?'<h3 style="margin-top:12px">Requests</h3>'+R.map(x=>`<div class="row"><span>${E(reqDesc(x))}</span>${stP(x.st)}</div>`).join(''):'')
+ +(H.length?'<h3 style="margin-top:12px">Payment history <span class="pill in">read-only</span></h3>'+H.slice(0,6).map(h=>`<div class="row"><span>${fmt(h.a)} · ${h.m}</span><span class="mut sm">${h.d.length===10?fD(h.d):h.d}</span></div>`).join(''):''))}
+
+/* ---------- requests / registrations blocks ---------- */
+function reqBlock(adm){const L=ST.reqs.filter(r=>adm||CUSTS.some(c=>c.id===r.cid&&c.sf===mySfName())||r.cid===MYCID&&meC().sf===mySfName());
+ return L.length?L.map(r=>{const c=CUSTS.filter(x=>x.id===r.cid)[0]||{n:r.cid};return `<div class="row"><span><b>${E(c.n)}</b> · ${E(reqDesc(r))}${r.why?`<br><span class="mut sm">${E(r.why)}</span>`:''}</span><span style="text-align:right">${adm&&r.st==='Pending'?`<button class="btn ok sm" data-act="decide" data-id="${r.id}" data-s="Accepted">Accept</button> <button class="btn no sm" data-act="decide" data-id="${r.id}" data-s="Rejected">Reject</button>`:stP(r.st)}</span></div>`}).join(''):'<div class="mut">No requests.</div>'}
+function decide(id,s){const r=ST.reqs.filter(x=>x.id===id)[0];if(!r)return;r.st=s;const c=CUSTS.filter(x=>x.id===r.cid)[0]||{n:r.cid,sf:'Suresh K'},w=s.toLowerCase();
+ notify('cust','Your request ('+reqDesc(r)+') was '+w+'.',{cid:r.cid});notify('staff','Request from '+c.n+' ('+reqDesc(r)+') was '+w+' by the admin.',{sf:c.sf});notify('admin','You '+w+' the request from '+c.n+': '+reqDesc(r)+'.');saveST();paintDash(false);toast('Request '+w)}
+const regPill=s=>s==='ACTIVE'?'<span class="pill ok">Installed</span>':s==='APPROVED'?'<span class="pill ok">Approved</span>':s==='REJECTED'?'<span class="pill bad">Not approved</span>':'<span class="pill">Waiting</span>';
+function regDecide(id,ap){const r=allRegs().filter(x=>x.id===id)[0];if(!r)return;ST.regs[id]=ap?'APPROVED':'REJECTED';const sf=staffForArea(r.ar);
+ notify('staff',r.n+' ('+r.ar+') was '+(ap?'approved. Mark the installation done when the work is complete.':'not approved.'),{sf});notify('admin','You '+(ap?'approved':'rejected')+' the registration of '+r.n+'.');saveST();paintDash(false);toast(ap?'Registration approved':'Registration rejected')}
+function regInstalled(id){const r=allRegs().filter(x=>x.id===id)[0];if(!r)return;ST.regs[id]='ACTIVE';notify('admin',r.n+' ('+r.ar+') installation is done. Now counted as a subscriber.');saveST();paintDash(false);toast('Installation marked done – customer counted')}
+
+/* ---------- Staff ---------- */
+function attToday(){return ST.att[meName()]||null}
+const nowT=()=>new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}).toUpperCase();
+function staffView(){const S=mine(),t=TAB.staff,n=mySfName(),sampleNote=n!==meName()&&SESS.role==='staff'?'<div class="note">Your account is new, so these tables show sample data for Suresh K.</div>':'';
+ const myRegs=allRegs().filter(r=>staffForArea(r.ar)===n),pendI=myRegs.filter(r=>regStatus(r)==='APPROVED').length+CUSTS.filter(c=>c.sf===n&&/nstallation/.test(c.st)).length;
+ PIECTX={s1:mine,s2:mine,s3:mine};const cA=sum(S,collected),pA=sum(S,c=>c.o),a=attToday();
+ const tab=t==='ov'?`<div class="g">
+<div class="card flat"><h2>Collected vs pending</h2>${donut('s1',[['Collected this month',cA,'#10b981','coll'],['Pending',pA,'#f59e0b','pend']],fmt(cA+pA),fmt)}</div>
+<div class="card flat"><h2>Who has paid</h2>${donut('s2',[['Paid',S.filter(c=>c.pd===true).length,'#10b981','paid'],['Not paid',S.filter(c=>c.pd===false).length,'#ef4444','unpaid']],num(S.length),num)}</div>
+<div class="card flat"><h2>My areas</h2>${areaBlock(S,'s3')}</div>
+<div class="card flat"><h2>Revenue (my collection)</h2>${revBars(S)}</div></div><div class="card flat mt"><h2>Area-wise summary</h2>${areaTable(S,false).replace(/pie4/g,'s3')}</div>`
+ :t==='cu'?`<div class="card flat"><h2>My customers</h2><input id="q" placeholder="Search name, ID, area, mobile or cable ID" data-act="noop"><div class="mut sm" id="ql" style="margin:6px 0"></div><div id="qt"></div><div class="note">Staff can see only their assigned customers. Staff cannot edit payments or prices.</div></div>`
+ :t==='rq'?`<div class="card flat"><h2>Customer requests</h2><div class="mut sm" style="margin-bottom:6px">The admin decides; you can only view.</div>${reqBlock(false)}</div>
+ <div class="card flat mt"><h2>Registrations in my area</h2><div class="mut sm" style="margin-bottom:6px">Mark the installation done once the work is complete. Only then is the customer counted.</div>${myRegs.map(r=>`<div class="row"><span><b>${E(r.n)}</b> · ${E(r.ar)}<br><span class="mut sm">${E(r.svc)}</span></span><span style="text-align:right">${regPill(regStatus(r))}${regStatus(r)==='APPROVED'?`<br><button class="btn sm" style="margin-top:5px" data-act="inst" data-id="${r.id}">Mark installed</button>`:''}</span></div>`).join('')||'<div class="mut">No registrations in your area.</div>'}</div>`
+ :`<div class="g"><div class="card flat"><h2>My attendance</h2><div class="row"><span>Today</span><b>${a?(a.o?'Out '+a.o:'In '+a.i):'—'}</b></div><div class="row"><span>This month</span><b>Present 18 days · Absent 2</b></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-act="checkin">Check in</button><button class="btn alt" data-act="checkout">Check out</button></div></div></div>`;
+ return sampleNote+`<div class="g3">${kpi('👥','Assigned customers',S.length,['#6366f1','#8b5cf6'],{act:'goCust'})}${kpi('🛠️','Pending installations',pendI,['#f59e0b','#f97316'],{act:'goReq'})}${kpi('💵',"Today's collection",sum(S,c=>sum(PAYS[c.id]||[],p=>p.d===TODAY?p.a:0))+sum(S,c=>paidOf(c.id)),['#10b981','#14b8a6'],{m:1})}${kpi('📅','This month',cA,['#ec4899','#f472b6'],{m:1})}${kpi('💰','Total revenue collected',sum(S,totalPaid),['#3b82f6','#06b6d4'],{m:1})}</div>`
+ +tabsH('staff',[['ov','Overview'],['cu','Customers'],['rq','Requests & installs',ST.reqs.filter(r=>r.st==='Pending').length],['at','Attendance']])+tab}
+
+/* ---------- Admin ---------- */
+let APISTAFF=[];
+function loadStaffApi(){if(SESS.demo)return;api('staff').then(r=>{if(r.s===200){APISTAFF=r.j.staff||[];if(TAB.admin==='sf')paintDash(false)}})}
+function staffList(){const base=STAFF0.map(s=>({n:s.n,a:s.a,mob:s.mob,c:s.c,on:s.on,id:null}));const ex=ST.xstaff.concat(APISTAFF.filter(s=>!s.fixed).map(s=>({n:s.name,a:s.area,mob:'',c:!!s.cash,on:true,id:s.id})));APISTAFF.filter(s=>s.fixed).forEach(f=>{const b=base.filter(x=>x.n===f.name)[0];if(b){b.id=f.id;b.user=f.username}else base.unshift({n:f.name,a:f.area,mob:f.mobile||'',c:!!f.cash,on:true,id:f.id,user:f.username})});return base.concat(ex)}
+function adminView(){const S=subs(),t=TAB.admin,cA=sum(S,collected),pA=sum(S,c=>c.o),W=S.filter(c=>c.t!=='C'),pr=SEED_REGS.concat(ST.newRegs).filter(r=>regStatus(r)==='PENDING'),pq=ST.reqs.filter(r=>r.st==='Pending').length;
+ PIECTX={pie1:subs,pie2:subs,pie3:subs,pie4:subs};
+ const tab=t==='ov'?`<div class="g"><div class="card flat"><h2>Revenue (last 6 months)</h2>${revBars(S)}</div><div class="card flat wide"><h2>Area-wise summary</h2>${areaTable(S,true)}</div>
+<div class="card flat"><h2>Collected vs pending</h2>${donut('pie1',[['Collected this month',cA,'#10b981','coll'],['Pending',pA,'#f59e0b','pend']],fmt(cA+pA),fmt)}</div>
+<div class="card flat"><h2>Customers by service</h2>${donut('pie2',[['Cable only',S.filter(c=>c.t==='C').length,'#6366f1','C'],['Wi-Fi only',S.filter(c=>c.t==='W').length,'#14b8a6','W'],['Cable + Wi-Fi',S.filter(c=>c.t==='B').length,'#f59e0b','B']],num(S.length),num)}</div>
+<div class="card flat"><h2>Wi-Fi customers: paid vs unpaid</h2>${donut('pie3',[['Wi-Fi paid',W.filter(c=>c.pd===true).length,'#10b981','wpaid'],['Wi-Fi not paid',W.filter(c=>c.pd===false).length,'#ef4444','wunpaid']],num(W.length),num)}</div>
+<div class="card flat"><h2>Area-wise split</h2>${areaBlock(S,'pie4')}</div></div><div class="mut sm" style="margin-top:8px">Tap any slice, legend row or area to see paid / not paid and area-wise details.</div>`
+ :t==='cu'?`<div class="card flat"><h2>Overall customer details</h2><div class="seg" id="dk"><button class="on" data-act="dk" data-k="c">Customers</button><button data-act="dk" data-k="s">Staff</button></div><input id="q" placeholder="Search name, ID, area, mobile or cable ID" data-act="noop"><div class="mut sm" id="ql" style="margin:6px 0"></div><div id="qt"></div></div>`
+ :t==='rq'?`<div class="card flat"><h2>Customer requests <span class="pill">${pq} pending</span></h2><div class="mut sm" style="margin-bottom:6px">Nothing is done until you accept. Staff can only view.</div>${reqBlock(true)}</div>
+ <div class="card flat mt"><h2>Registrations</h2>${allRegs().map(r=>`<div class="row"><span><b>${E(r.n)}</b> · ${E(r.ar)}<br><span class="mut sm">${E(r.svc)} · ${E(r.m)}</span></span><span style="text-align:right">${regStatus(r)==='PENDING'?`<button class="btn ok sm" data-act="regd" data-id="${r.id}" data-s="1">Approve</button> <button class="btn no sm" data-act="regd" data-id="${r.id}" data-s="0">Reject</button>`:regPill(regStatus(r))}</span></div>`).join('')}</div>`
+ :t==='pa'?`<div class="card flat"><h2>Recent payments <span class="pill in">read-only</span></h2><div class="scroll"><table><tr><th>Receipt</th><th>Customer</th><th>Amount</th><th>Method</th><th>Status</th></tr>${payRows()}</table></div><div class="note">No edit or delete controls exist for payments, by design. Check each screenshot against the bank before relying on it.</div></div>`
+ :`<div class="g"><div class="card flat"><h2>Admin &amp; staff accounts</h2><div class="mut sm" style="margin-bottom:6px">Only the admin can create staff accounts.</div><div class="row"><span><b>Main Admin</b> · Owner</span><span class="pill ok">Active</span></div>${staffList().map(s=>`<div class="row"><span><b>${E(s.n)}</b> · Staff<br><span class="mut sm">${E(s.a)}${s.c?' · cash collection':''}</span></span><span class="pill ${s.on?'ok':'bad'}">${s.on?'Active':'Inactive'}</span></div>`).join('')}
+ <h3 style="margin-top:14px">Add staff</h3><form id="af"><input id="sn" placeholder="Staff name"><input id="sm" placeholder="Mobile number" inputmode="numeric" maxlength="10"><input id="sa" placeholder="Assigned area (e.g. Adyar)"><input id="su" placeholder="Staff username (for login)" autocapitalize="none" autocomplete="off"><input id="sp" type="password" placeholder="Staff password (min 8 characters)" autocomplete="new-password"><label class="chk"><input id="sc" type="checkbox"> Can collect cash</label><div class="err" id="ae"></div><button class="btn" type="button" data-act="addstaff">Create staff account</button></form></div>
+ <div class="card flat"><h2>Staff attendance &amp; login log</h2><div class="scroll"><table><tr><th>Staff</th><th>Day</th><th>In</th><th>Out</th><th>Status</th></tr>${logRows()}</table></div></div></div>`;
+ return `<div class="g3">${kpi('👥','Total customers',S.length,['#6366f1','#8b5cf6'],{act:'adCust'})}${kpi('💰','Monthly revenue',cA,['#10b981','#14b8a6'],{m:1})}${kpi('⏳','Outstanding',pA,['#f59e0b','#f97316'],{m:1})}${kpi('📝','Pending registrations',pr.length,['#ec4899','#f472b6'],{act:'adReq'})}</div>`
+ +tabsH('admin',[['ov','Overview'],['cu','Customers'],['rq','Requests & registrations',pq+pr.length],['pa','Payments'],['sf','Staff']])+tab}
+function payRows(){const rows=[];ST.shots.forEach(s=>rows.push(`<tr><td>${s.r}</td><td>${E(s.who)}</td><td>${fmt(s.a)}</td><td>UPI (screenshot) <button class="lnk" data-act="shotview" data-ts="${s.ts}">View</button></td><td><span class="pill ok">Received</span></td></tr>`));
+ const all=[];CUSTS.forEach(c=>(PAYS[c.id]||[]).forEach(p=>all.push([p,c])));all.sort((a,b)=>a[0].d<b[0].d?1:-1).slice(0,7).forEach(x=>rows.push(`<tr><td>${x[0].r}</td><td>${E(x[1].n)}</td><td>${fmt(x[0].a)}</td><td>${x[0].m}</td><td><span class="pill ok">Success</span></td></tr>`));
+ rows.push('<tr><td>RCT-500229</td><td>Divya R</td><td>₹300</td><td>Card</td><td><span class="pill bad">Failed</span></td></tr>');return rows.join('')}
+function logRows(){const T=STAFF0.map(s=>{const a=ST.att[s.n];return `<tr><td>${s.n}</td><td>Today</td><td>${a?a.i:'—'}</td><td>${a&&a.o?a.o:'—'}</td><td><span class="pill ${a?(a.o?'ok':'in'):'bad'}">${a?(a.o?'Present':'On duty'):'Not in'}</span></td></tr>`}).join('');
+ return T+'<tr><td>Suresh K</td><td>1 Dec</td><td>09:02 AM</td><td>06:10 PM</td><td><span class="pill ok">Present</span></td></tr><tr><td>Mani R</td><td>1 Dec</td><td>09:20 AM</td><td>06:00 PM</td><td><span class="pill ok">Present</span></td></tr><tr><td>Priya D</td><td>1 Dec</td><td>—</td><td>—</td><td><span class="pill bad">Absent</span></td></tr>'}
+let DK='c';
+function listPaint(){const q=($('#q')||{}).value||'',qq=q.trim().toLowerCase(),qd=qq.replace(/\D/g,''),el=$('#qt');if(!el)return;
+ if(SESS.role==='admin'&&DK==='s'){const L=staffList().filter(s=>!qq||(s.n+' '+s.a).toLowerCase().includes(qq));$('#ql').textContent=L.length+' staff';el.innerHTML='<div class="scroll"><table><tr><th>Name</th><th>Area</th><th>Mobile</th><th>Cash</th><th>Customers</th></tr>'+L.map(s=>`<tr class="clk" data-act="staffd" data-n="${E(s.n)}"><td><b>${E(s.n)}</b></td><td>${E(s.a)}</td><td>${E(s.mob||'—')}</td><td>${s.c?'Yes':'No'}</td><td>${subs().filter(c=>c.sf===s.n).length}</td></tr>`).join('')+'</table></div>';return}
+ const S=SESS.role==='admin'?subs():mine(),L=S.filter(c=>!qq||(c.n+' '+c.id+' '+c.cb+' '+c.ar).toLowerCase().includes(qq)||(qd&&c.m.replace(/\D/g,'').includes(qd)));
+ $('#ql').innerHTML='Showing <b>'+L.length+'</b> of '+S.length+' subscribers';el.innerHTML=custTable(L)}
+
+/* ============ one click handler for the whole app ============ */
+const ACT={
+ roles:()=>roles(),home:()=>home(),login:d=>loginView(d.r),forgot:d=>forgotOpen(d.r),usecred:d=>{const x=(d.r==='Staff'?DEMO_STAFF:DEMO_CUST)[+d.i];$('#lu').value=x.u;$('#lp').value=x.p;$('#lp').focus();window.scrollTo({top:0,behavior:'smooth'})},credtoggle:d=>{const e=$('#cr'+d.i);e.hidden=!e.hidden},signup:d=>loginView(d.r,true),signout:()=>out(),close:()=>closeBox(),noop:()=>{},
+ tab:d=>{TAB[SESS.role]=d.t;paintDash(true);if(d.t==='cu'||d.t==='sf')listPaint()},
+ goCust:()=>{TAB.staff='cu';paintDash(true);listPaint()},goReq:()=>{TAB.staff='rq';paintDash(true)},adCust:()=>{TAB.admin='cu';paintDash(true);listPaint()},adReq:()=>{TAB.admin='rq';paintDash(true)},
+ pay:()=>payOpen(),shot:()=>shotOpen(),pickfile:()=>$('#sf').click(),shotgo:()=>shotGo(),
+ sendreq:()=>{sendReq({type:$('#rt').value,svc:$('#rs').value,mon:+$('#rm').value,why:$('#rw').value.trim()})},
+ pk:(d,b)=>{document.querySelectorAll('#ps button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#pg').innerHTML=planCards(d.k)},
+ applyplan:d=>{const p=d.k==='c'?PLANS[+d.i]:WIFI[+d.i];sendReq(d.k==='c'?{type:'Cable plan',svc:'Cable',plan:p[0]+' '+fmt(p[1])+'/month'}:{type:'Wi-Fi plan',svc:'Wi-Fi',plan:p[0]+' Mbps – '+fmt(p[1])+'/month'})},
+ sendinst:()=>{const ad=$('#ia').value.trim();if(ad.length<8){toast('Enter the full installation address');return}
+  const c=meC(),svc=$('#is').value;if(ST.newRegs.some(r=>r.m===c.m&&regStatus(r)!=='REJECTED')){toast('Your installation request is already with the admin');return}
+  const r={id:'N'+Date.now(),n:c.n,m:c.m,ar:c.ar,svc,t:svc==='Wi-Fi'?'W':svc==='Cable TV'?'C':'B'};ST.newRegs.push(r);
+  notify('admin','New installation request from '+c.n+' · '+c.ar+' ('+svc+'). Waiting for your decision.');notify('staff','New installation request in your area: '+c.n+'. Waiting for admin approval.',{sf:staffForArea(c.ar)});notify('cust','Installation request sent. Waiting for admin approval.',{cid:MYCID});saveST();$('#ia').value='';paintDash(false);toast('Installation details sent – admin and area staff are notified')},
+ pie:d=>pieOpen(d.pie,d.k),am:d=>{AM=d.m;paintDash(false)},cust:d=>custOpen(d.id),
+ staffd:d=>{const s=staffList().filter(x=>x.n===d.n)[0];if(!s)return;const r=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;openBox(boxHead(E(s.n),'Staff')+r('Area',E(s.a))+r('Mobile',E(s.mob||'—'))+r('Can collect cash',s.c?'Yes':'No')+r('Assigned customers',subs().filter(c=>c.sf===s.n).length))},
+ dk:(d,b)=>{DK=d.k;document.querySelectorAll('#dk button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#q').placeholder=DK==='s'?'Search staff by name or area':'Search name, ID, area, mobile or cable ID';listPaint()},
+ decide:d=>decide(d.id,d.s),regd:d=>regDecide(d.id,d.s==='1'),inst:d=>regInstalled(d.id),
+ checkin:()=>{const n=meName(),a=ST.att[n];if(a){toast(a.o?'Already checked out today':'Already checked in at '+a.i);return}ST.att[n]={i:nowT(),o:null};notify('admin',n+' checked in at '+ST.att[n].i+'.');saveST();paintDash(false);toast('Checked in – the admin can see this')},
+ checkout:()=>{const n=meName(),a=ST.att[n];if(!a||a.o){toast('Check in first');return}a.o=nowT();notify('admin',n+' checked out at '+a.o+'.');saveST();paintDash(false);toast('Checked out – the admin can see this')},
+ bell:()=>{const role=nrole(),L=notifFor(role),s=ST.seen[role]||0;ST.seen[role]=Date.now();saveST();
+  openBox(boxHead('🔔 Notifications',role==='cust'?'Customer':role==='staff'?'Staff':'Admin')+(L.length?L.slice(0,25).map(n=>`<div class="nrow ${n.ts>s?'new':''}">${E(n.m)}<div class="mut sm">${n.ts?new Date(n.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Today'}</div></div>`).join(''):'<div class="mut">No notifications.</div>'));OnClose=()=>paintDash(false)},
+ shotview:d=>{const s=ST.shots.filter(x=>String(x.ts)===d.ts)[0];if(s)openBox(boxHead('Payment screenshot',E(s.who)+' · '+fmt(s.a)+' · '+s.r)+`<img src="${s.img}" alt="Payment screenshot" style="max-width:100%;border-radius:12px">`)},
+ addstaff:()=>{const n=$('#sn').value.trim(),m=$('#sm').value.trim(),a=$('#sa').value.trim(),u=$('#su').value.trim(),p=$('#sp').value,er=$('#ae'),cash=$('#sc').checked;er.textContent='';
+  if(!n||!/^[6-9]\d{9}$/.test(m)){er.textContent='Enter staff name and a valid 10-digit mobile.';return}if(!a){er.textContent='Enter the area this staff handles.';return}if(u.length<4||p.length<8){er.textContent='Username (min 4) and password (min 8 characters) are required.';return}
+  if(SESS.demo){ST.xstaff.push({n,a,mob:m,c:cash,on:true});saveST();paintDash(false);toast('Staff added in preview mode (not saved on the server)');return}
+  api('staff/create',{name:n,mobile:m,area:a,username:u,password:p,cash}).then(r=>{if(r.s===200){toast((r.j.id||'Staff')+' created – they can sign in with that username and password');loadStaffApi();['#sn','#sm','#sa','#su','#sp'].forEach(i=>$(i).value='')}else er.textContent=r.j.error||'Could not create the staff account.'})}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(!f)return;if(t.dataset.act!=='noop')f(t.dataset,t,e)});
+document.addEventListener('input',e=>{if(e.target.id==='q')listPaint()});
+/* the sign-in page also opens when someone presses Enter/Space on the landing page */
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='land')ACT.roles()});
+
+/* ============ start ============ */
+api('me').then(r=>{
+ if(r.s===200&&r.j.role){SESS={role:r.j.role,username:r.j.username,profile:r.j.profile||{},demo:false};return dash(true)}
+ let d=null;try{d=sessionStorage.getItem('cabletv.mini.demo')}catch(e){}
+ if(d){const q=d.split(':');if(demoFind(q[0],q[1],null,true))return startDemo(q[0],q[1])}home()});
+</script></body></html>
